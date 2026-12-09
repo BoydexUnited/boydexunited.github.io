@@ -59,6 +59,29 @@ renderTable();});});
 var cols=['#e8590c','#2f6fdb','#1f9d55','#c2358a','#8a5cf5','#b07d00','#0f9fb0','#d64545'];
 var ini={};
 function setInitials(){var used={};ini={};players.forEach(function(n){var b=n.split(/\s+/).map(function(w){return w.charAt(0).toUpperCase()}).join(''),k=b,c=2;while(used[k]){k=b+c++}used[k]=1;ini[n]=k;});}
+/* Turn the drawn SVG into a PNG <img> so it can be long-pressed / right-clicked and copied or saved as a normal image.
+   CSS colour variables are swapped for real colours first, and the chart gets a solid background. */
+var chartTok=0;
+function chartToImage(){
+var box=document.getElementById("chart"),svg=box.querySelector("svg"),tok=++chartTok;
+try{
+if(!svg||!window.XMLSerializer)return;
+var cs=getComputedStyle(document.documentElement),xml=new XMLSerializer().serializeToString(svg);
+["--line","--muted","--surface"].forEach(function(v){xml=xml.split("var("+v+")").join(cs.getPropertyValue(v).trim())});
+var vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,sc=Math.min(3,Math.max(2,Math.ceil(window.devicePixelRatio||2)));
+xml=xml.replace('width="100%"','width="'+W+'" height="'+H+'"').replace("<svg ",'<svg font-family="Arial,Helvetica,sans-serif" ');
+var alt=svg.getAttribute("aria-label")||"Chart",img=new Image();
+img.onload=function(){try{
+if(tok!==chartTok)return;
+var c=document.createElement("canvas");c.width=W*sc;c.height=H*sc;
+var x=c.getContext("2d");x.fillStyle=cs.getPropertyValue("--surface").trim()||"#fff";x.fillRect(0,0,c.width,c.height);
+x.drawImage(img,0,0,c.width,c.height);
+var png=c.toDataURL("image/png"),out=new Image();
+out.alt=alt;out.src=png;out.style.cssText="display:block;width:100%;height:auto";
+box.innerHTML="";box.appendChild(out);
+}catch(e){}};
+img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml);
+}catch(e){}}
 function drawChart(){
 var sco=players.filter(function(n){return games.some(function(g){return g.tries[n]})});
 if(!sco.length){document.getElementById("chart").innerHTML=emptyMsg("No tries yet.");return}
@@ -82,7 +105,7 @@ xy.forEach(function(p){dsv+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" style="f
 s+=dsv;
 rounds.forEach(function(r,i){s+='<text x="'+cx(i)+'" y="'+(CH-14)+'" text-anchor="middle" font-size="12" style="fill:var(--muted)">'+esc(r)+'</text>';});
 s+='</svg>';
-document.getElementById("chart").innerHTML=s;}
+document.getElementById("chart").innerHTML=s;chartToImage();}
 function setRecord(w,l,d,t,c){document.getElementById("rW").textContent=w;document.getElementById("rL").textContent=l;document.getElementById("rD").textContent=d;document.getElementById("rT").textContent=t;document.getElementById("rC").textContent=c;}
 function carousel(box,start,res){
 var cards=[].slice.call(box.querySelectorAll(".game")),n=cards.length,track=box.querySelector(".track"),cur=start;
@@ -134,6 +157,7 @@ var rs=rv.map(function(g){return g.bye?{t:"B",w:"bye"}:g.us>g.them?{t:"W",w:"win
 showFns.games=carousel(box,rv.length-1,rs);
 }
 ["resize","load"].forEach(function(e){window.addEventListener(e,function(){Object.keys(showFns).forEach(function(k){if(showFns[k])showFns[k]()})})});
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){drawChart()})}catch(e){}
 function renderAll(){
 setInitials();
 rows=players.map(function(n){var gp=0,t=0,ts=0;games.forEach(function(g){if(g.played.indexOf(n)>-1)gp++;t+=(g.tries[n]||0);if(topOf(g).top.indexOf(n)>-1)ts++});return {name:n,gp:gp,tries:t,tpg:gp?t/gp:0,top:ts};});
