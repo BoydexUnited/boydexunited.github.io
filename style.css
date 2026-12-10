@@ -13,7 +13,8 @@ header p{margin:0;opacity:.8}
 .record{display:flex;gap:28px;margin-top:20px;flex-wrap:wrap}
 .record div{border-left:3px solid var(--bib);padding-left:10px}
 .record .num{font-size:38px;font-weight:800;line-height:1;display:block}
-.record span:last-child{font-size:14px;opacity:.8}
+.record div>span:last-child{font-size:14px;opacity:.8}
+
 main{padding:8px 20px 48px}
 section{margin-top:36px}
 h2{font-size:30px;font-weight:800;margin:0 0 4px}
@@ -74,4 +75,9 @@ td:first-child{font-weight:500}
 .note p{margin:0 0 12px;max-width:66ch}
 .note .by{color:var(--muted);font-size:14px;margin:0}
 @media(max-width:480px){.bar{grid-template-columns:88px 1fr 24px}.gd{margin-left:0}.wu{margin-left:0}.cbox .game{padding:16px 40px 8px}
-#stats{min-width:0}#stats th,#stats td{white-space:normal}#stats td{padding:10px 5px}#stats th button{padding:10px 5px;font-size:13px;line-height:1.2}#stats th:first-child button,#stats td:first-child{padding-left:10px}#stats td:last-child,#stats th:last-child button{padding-right:10px}#stats th:last-child{width:64px}}
+#stats{min-width:0}#stats th,#stats td{white-space:normal}#stats td{padding:10px 5px}#stats th button{padding:10px 5px;font-size:13px;line-height:1.2}#stats th:first-child button,#stats td:first-child{padding-left:10px}#stats td:last-child,#stats th:last-child button{padding-right:10px}#stats th:nth-child(5){width:52px}#stats th:last-child{width:50px}.spark{width:42px;height:26px}#stats td:first-child{word-break:normal;min-width:70px}#stats th button{padding:10px 3px}#stats td{padding:10px 3px}#stats th:first-child button,#stats td:first-child{padding-left:8px}#stats td:last-child,#stats th:last-child button{padding-right:8px}}
+.warn{background:#fff3cd;color:#5c4400;border-bottom:1px solid #e6c46a;padding:10px 20px;font-size:14px;text-align:center}
+.warn[hidden]{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warn{background:#3a2e00;color:#ffe08a;border-color:#6b5500}}
+td.tr{padding-top:4px;padding-bottom:4px;line-height:0}
+.spark{display:inline-block;vertical-align:middle;overflow:visible}

@@ -27,7 +27,7 @@ gtag('config', 'G-3TJ0FYP67F');
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header><div class="wrap">
@@ -40,8 +40,10 @@ gtag('config', 'G-3TJ0FYP67F');
 <div><span class="num" id="rD">0</span><span>Draws</span></div>
 <div><span class="num" id="rT">0</span><span>Meat pies</span></div>
 <div><span class="num" id="rC">0</span><span>Tries conceded</span></div>
+<div><span class="num" id="rX">0</span><span>Difference (+/-)</span></div>
 </div>
 </div></header>
+<div id="warn" class="warn" role="alert" hidden></div>
 <main><div class="wrap">
 <section>
 <h2 style="margin-bottom:12px">Upcoming Fixtures</h2>
@@ -61,6 +63,7 @@ gtag('config', 'G-3TJ0FYP67F');
 <th data-k="tries"><button>Tries</button></th>
 <th data-k="tpg"><button>Tries/<wbr>game</button></th>
 <th data-k="top"><button>Top scorer count</button></th>
+<th data-k="slope"><button>Trend</button></th>
 </tr></thead>
 <tbody></tbody></table></div>
 </section>
@@ -69,6 +72,6 @@ gtag('config', 'G-3TJ0FYP67F');
 <div class="box chart" id="chart"></div>
 </section>
 </div></main>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
