@@ -32,7 +32,7 @@ th[aria-sort] button{color:var(--ink);font-weight:500}
 th[aria-sort="ascending"] button::after{content:" ▲";font-size:10px}
 th[aria-sort="descending"] button::after{content:" ▼";font-size:10px}
 td:first-child{font-weight:500}
-.chart{padding:14px 16px}
+.chart{padding:14px 8px}
 .bar{display:grid;grid-template-columns:110px 1fr 28px;gap:10px;align-items:center;padding:4px 0}
 .bar .track{background:var(--line);border-radius:3px;height:18px}
 .bar .fill{background:var(--bar);height:100%;border-radius:3px;min-width:2px}
