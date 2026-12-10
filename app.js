@@ -2,7 +2,7 @@
    Paste each link between the quotes. A missing or broken link shows a warning at the top of the page. */
 var GAMES_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQfEcKzSYoKwQmiYZIDSw1YrvutPcr3DywwWhSuT3bhpi2dVzlSn90lNTLaMoIDb0QTPQROBUQIMmT-/pub?gid=1675859716&single=true&output=csv";
 var PLAYS_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQfEcKzSYoKwQmiYZIDSw1YrvutPcr3DywwWhSuT3bhpi2dVzlSn90lNTLaMoIDb0QTPQROBUQIMmT-/pub?gid=167276962&single=true&output=csv";
-var RECORD_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQfEcKzSYoKwQmiYZIDSw1YrvutPcr3DywwWhSuT3bhpi2dVzlSn90lNTLaMoIDb0QTPQROBUQIMmT-/pub?gid=1455900844&single=true&output=csv";
+var RECORD_CSV="";
 /* The sheet does the simple sums and counts (totals, record, data checks). This file does the shaping and display. */
 var KEY="boydex-sheet-v8";
 var SRC=[
@@ -140,11 +140,12 @@ function off(p,i){var v=cum(p,i);var g=sco.filter(function(m){return cum(m,i)===
 var s='<svg viewBox="0 0 '+CW+' '+CH+'" width="100%" role="img" aria-label="Meat pies scored by each player in each round" style="display:block">';
 for(var v=0;v<=ymax;v+=step){s+='<line x1="'+CL+'" x2="'+(CW-CR)+'" y1="'+cy(v)+'" y2="'+cy(v)+'" style="stroke:var(--line)"/><text x="'+(CL-8)+'" y="'+(cy(v)+4)+'" text-anchor="end" font-size="12" style="fill:var(--muted)">'+v+'</text>';}
 s+='<g transform="translate(6,'+(CT+ih/2-12)+')" role="img" aria-label="Meat pie"><path d="M3.5 13H20.5L18.5 21H5.5Z" fill="#a8692a"/><path d="M3 13C3 5 21 5 21 13Z" fill="#e2a24b"/><path d="M6 10C8 7 13 6.5 16 8" fill="none" stroke="#f3c477" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="12" cy="8.2" rx="3.2" ry="1.5" fill="#c0392b"/><path d="M7.5 16H16.5" stroke="#8a5220" stroke-width="1" stroke-dasharray="1.5 1.5"/></g>';
-var dsv='';
+var dsv='',sm='';
 sco.forEach(function(p){var c=M.col[p.name],ink=inkOn(c),xy=games.map(function(g,i){return [cx(i)+off(p,i),cy(cum(p,i))]}).filter(function(q,i){return cum(p,i)>0});
 if(xy.length>1)s+='<polyline fill="none" stroke-width="2.5" stroke-linejoin="round" points="'+xy.map(function(q){return q[0]+','+q[1]}).join(' ')+'" style="stroke:'+c+'"/>';
-xy.forEach(function(q){dsv+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="11" style="fill:'+c+'"/><text x="'+q[0]+'" y="'+(q[1]+4)+'" text-anchor="middle" font-size="10" font-weight="700" style="fill:'+ink+'">'+esc(M.ini[p.name])+'</text>';});});
-s+=dsv;
+xy.forEach(function(q,i){if(i===0||i===xy.length-1)dsv+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="11" style="fill:'+c+'"/><text x="'+q[0]+'" y="'+(q[1]+4)+'" text-anchor="middle" font-size="10" font-weight="700" style="fill:'+ink+'">'+esc(M.ini[p.name])+'</text>';
+else sm+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" stroke-width="1.5" style="fill:'+c+';stroke:var(--surface)"/>';});});
+s+=sm+dsv;
 rounds.forEach(function(r,i){s+='<text x="'+cx(i)+'" y="'+(CH-14)+'" text-anchor="middle" font-size="12" style="fill:var(--muted)">'+esc(r)+'</text>';});
 s+='</svg>';
 box.innerHTML=s;chartToImage();}
