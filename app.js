@@ -132,20 +132,28 @@ function cum(p,i){var t=0;for(var k=0;k<=i;k++)t+=nv(p.rounds[normRound(games[k]
 var y0=Math.max.apply(null,[3].concat(sco.map(function(p){return cum(p,games.length-1)})));
 var step=y0<=6?1:Math.ceil(y0/5);
 var ymax=Math.ceil(y0/step)*step;
-var CW=640,CL=56,CR=32,CT=28,CB=40,ih=Math.max(202,ymax*26),CH=ih+CT+CB,iw=CW-CL-CR;
-var PX=42;
+var CW=640,CL=36,CR=88,CT=34,CB=40,ih=Math.max(202,ymax*26),CH=ih+CT+CB,iw=CW-CL-CR;
+var PX=28;
 function cx(i){return games.length<2?CL+iw/2:CL+PX+(iw-2*PX)*i/(games.length-1)}
 function cy(v){return CT+ih-ih*v/ymax}
-function off(p,i){var v=cum(p,i);var g=sco.filter(function(m){return cum(m,i)===v});return (g.indexOf(p)-(g.length-1)/2)*(g.length>1?26:0)}
+function off(p,i){var v=cum(p,i);var g=sco.filter(function(m){return cum(m,i)===v});return (g.indexOf(p)-(g.length-1)/2)*(g.length>1?5:0)}
 var s='<svg viewBox="0 0 '+CW+' '+CH+'" width="100%" role="img" aria-label="Meat pies scored by each player in each round" style="display:block">';
 for(var v=0;v<=ymax;v+=step){s+='<line x1="'+CL+'" x2="'+(CW-CR)+'" y1="'+cy(v)+'" y2="'+cy(v)+'" style="stroke:var(--line)"/><text x="'+(CL-8)+'" y="'+(cy(v)+4)+'" text-anchor="end" font-size="12" style="fill:var(--muted)">'+v+'</text>';}
-s+='<g transform="translate(6,'+(CT+ih/2-12)+')" role="img" aria-label="Meat pie"><path d="M3.5 13H20.5L18.5 21H5.5Z" fill="#a8692a"/><path d="M3 13C3 5 21 5 21 13Z" fill="#e2a24b"/><path d="M6 10C8 7 13 6.5 16 8" fill="none" stroke="#f3c477" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="12" cy="8.2" rx="3.2" ry="1.5" fill="#c0392b"/><path d="M7.5 16H16.5" stroke="#8a5220" stroke-width="1" stroke-dasharray="1.5 1.5"/></g>';
-var dsv='',sm='';
-sco.forEach(function(p){var c=M.col[p.name],ink=inkOn(c),xy=games.map(function(g,i){return [cx(i)+off(p,i),cy(cum(p,i))]}).filter(function(q,i){return cum(p,i)>0});
+var sm='',lab='',labs=[],lastI=games.length-1;
+var lead=Math.max.apply(null,sco.map(function(p){return cum(p,lastI)}));
+sco.forEach(function(p){var c=M.col[p.name],xy=games.map(function(g,i){return [cx(i),cy(cum(p,i))+off(p,i)]}).filter(function(q,i){return cum(p,i)>0});
 if(xy.length>1)s+='<polyline fill="none" stroke-width="2.5" stroke-linejoin="round" points="'+xy.map(function(q){return q[0]+','+q[1]}).join(' ')+'" style="stroke:'+c+'"/>';
-xy.forEach(function(q,i){if(i===0||i===xy.length-1)dsv+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="11" style="fill:'+c+'"/><text x="'+q[0]+'" y="'+(q[1]+4)+'" text-anchor="middle" font-size="10" font-weight="700" style="fill:'+ink+'">'+esc(M.ini[p.name])+'</text>';
-else sm+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" stroke-width="1.5" style="fill:'+c+';stroke:var(--surface)"/>';});});
-s+=sm+dsv;
+xy.forEach(function(q){sm+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" stroke-width="1.5" style="fill:'+c+';stroke:var(--surface)"/>';});
+var e=xy[xy.length-1];labs.push({p:p,c:c,x:e[0],y0:e[1],y:e[1],t:cum(p,lastI)});});
+/* labels sit to the right of each line's end; spread them apart where totals are close or equal */
+var GAP=22;labs.sort(function(a,b){return a.y-b.y});
+for(var it=0;it<40;it++){var moved=false;for(var a=1;a<labs.length;a++){var d=labs[a].y-labs[a-1].y;if(d<GAP-0.01){var h=(GAP-d)/2;labs[a-1].y-=h;labs[a].y+=h;moved=true}}if(!moved)break}
+var lx=cx(lastI)+10;
+labs.forEach(function(l){l.y=Math.min(CT+ih+4,Math.max(CT,l.y));var txt=M.ini[l.p.name]+" - "+l.t,w=Math.round(txt.length*6.6+14),ink=inkOn(l.c);
+lab+='<line x1="'+l.x+'" y1="'+l.y0+'" x2="'+lx+'" y2="'+l.y+'" stroke-width="1.5" style="stroke:'+l.c+'"/>';
+lab+='<rect x="'+lx+'" y="'+(l.y-10)+'" width="'+w+'" height="20" rx="5" style="fill:'+l.c+'"/><text x="'+(lx+w/2)+'" y="'+(l.y+4)+'" text-anchor="middle" font-size="11" font-weight="700" style="fill:'+ink+'">'+esc(txt)+'</text>';
+if(l.t===lead)lab+='<g transform="translate('+(lx+w/2-8)+','+(l.y-19)+') scale(1.15)" role="img" aria-label="Leader"><path d="M0 9L1.2 2.5L4.6 5.8L7 0.5L9.4 5.8L12.8 2.5L14 9Z" fill="#f5b301" stroke="#a87400" stroke-width="0.9" stroke-linejoin="round"/></g>';});
+s+=sm+lab;
 rounds.forEach(function(r,i){s+='<text x="'+cx(i)+'" y="'+(CH-14)+'" text-anchor="middle" font-size="12" style="fill:var(--muted)">'+esc(r)+'</text>';});
 s+='</svg>';
 box.innerHTML=s;chartToImage();}
