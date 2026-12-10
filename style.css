@@ -81,3 +81,9 @@ td:first-child{font-weight:500}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warn{background:#3a2e00;color:#ffe08a;border-color:#6b5500}}
 td.tr{padding-top:4px;padding-bottom:4px;line-height:0}
 .spark{display:inline-block;vertical-align:middle;overflow:visible}
+.chart{position:relative}
+.chart img{-webkit-tap-highlight-color:transparent}
+.tip{position:absolute;z-index:3;display:none;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;line-height:1.35;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.tip b{font-weight:500}
+.tip .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1.5px solid var(--bg)}
+.tipring{position:absolute;z-index:2;display:none;pointer-events:none;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid var(--ink);box-sizing:border-box}

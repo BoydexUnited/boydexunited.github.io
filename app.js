@@ -100,7 +100,7 @@ function inkOn(c){var h=c.slice(1);if(h.length===3)h=h.replace(/./g,"$&$&");
 var l=(0.299*parseInt(h.substr(0,2),16)+0.587*parseInt(h.substr(2,2),16)+0.114*parseInt(h.substr(4,2),16))/255;return l>0.62?"#111827":"#fff"}
 /* Turn the drawn SVG into a PNG <img> so it can be long-pressed / right-clicked and copied or saved as a normal image.
    CSS colour variables are swapped for real colours first, and the chart gets a solid background. */
-var chartTok=0;
+var chartTok=0,chartTips=[],chartDim={w:640};
 function chartToImage(){
 var box=document.getElementById("chart"),svg=box.querySelector("svg"),tok=++chartTok;
 try{
@@ -122,7 +122,7 @@ box.innerHTML="";box.appendChild(out);
 img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml);
 }catch(e){}}
 function drawChart(){
-var box=document.getElementById("chart");
+var box=document.getElementById("chart");chartTips=[];
 if(!data.players||!data.games){box.innerHTML=emptyMsg("No tries yet.",data.players?"games":"players");return}
 var games=M.played;
 var sco=data.players.filter(function(p){return games.some(function(g){return nv(p.rounds[normRound(g.round)])>0})});
@@ -137,17 +137,34 @@ var lastI=games.length-1;
 function labW(p){return Math.round((M.ini[p.name].length+3+String(cum(p,lastI)).length)*6.6+14)}
 var maxW=Math.max.apply(null,sco.map(labW));
 var CW=640,CL=28,CT=46,CB=40,ih=Math.max(202,ymax*26),CH=ih+CT+CB,PX=14;
-var X0=CL+PX,X1=CW-4-maxW-10;
+var X0=CL+PX,X1=CW-4-maxW-10;chartDim.w=CW;
 function cx(i){return games.length<2?(X0+X1)/2:X0+(X1-X0)*i/(games.length-1)}
 function cy(v){return CT+ih-ih*v/ymax}
-function off(p,i){var v=cum(p,i);var g=sco.filter(function(m){return cum(m,i)===v});return (g.indexOf(p)-(g.length-1)/2)*(g.length>1?5:0)}
+var C=sco.map(function(p){return games.map(function(g,i){return cum(p,i)})});
+/* Players on the same total are nudged apart so they don't hide each other. The nudge is worked out per "run"
+   (a stretch of rounds where a player's total doesn't change) and stays constant for the whole run, so a flat
+   line stays flat and a line never appears to dip between rounds. */
+var OFF=sco.map(function(){return games.map(function(){return 0})});
+(function(){var runs=[],byV={},groups=[],maxPk=1;
+sco.forEach(function(p,pi){var i=0;while(i<games.length){var v=C[pi][i],j=i;while(j+1<games.length&&C[pi][j+1]===v)j++;if(v>0)runs.push({pi:pi,v:v,a:i,b:j,lane:0,pk:1});i=j+1}});
+runs.sort(function(x,y){return x.a-y.a||x.pi-y.pi});
+runs.forEach(function(r){(byV[r.v]=byV[r.v]||[]).push(r)});
+/* runs on the same total whose rounds overlap (directly or through a chain) form a group that shares the nudge layout */
+Object.keys(byV).forEach(function(v){var cur=null,end=-1;byV[v].forEach(function(r){if(!cur||r.a>end){cur=[];groups.push(cur);end=r.b}else end=Math.max(end,r.b);cur.push(r)})});
+groups.forEach(function(g){
+g.forEach(function(r,k){var used={};for(var m=0;m<k;m++)if(g[m].b>=r.a)used[g[m].lane]=1;var l=0;while(used[l])l++;r.lane=l});
+var pk=1;for(var i=0;i<games.length;i++){var n=g.filter(function(r){return r.a<=i&&i<=r.b}).length;if(n>pk)pk=n}
+g.forEach(function(r){r.pk=pk});if(pk>maxPk)maxPk=pk});
+/* 5px apart normally; squeezed for big ties so the spread never beats the height of one try */
+var SP=maxPk>1?Math.min(5,(ih/ymax-6)/(maxPk-1)):0;
+runs.forEach(function(r){var o=(r.lane-(r.pk-1)/2)*SP;for(var i=r.a;i<=r.b;i++)OFF[r.pi][i]=o})})();
 var s='<svg viewBox="0 0 '+CW+' '+CH+'" width="100%" role="img" aria-label="Meat pies scored by each player in each round" style="display:block">';
 for(var v=0;v<=ymax;v+=step){s+='<line x1="'+CL+'" x2="'+(X1+PX)+'" y1="'+cy(v)+'" y2="'+cy(v)+'" style="stroke:var(--line)"/><text x="'+(CL-8)+'" y="'+(cy(v)+4)+'" text-anchor="end" font-size="12" style="fill:var(--muted)">'+v+'</text>';}
 var sm='',lab='',labs=[];
 var lead=Math.max.apply(null,sco.map(function(p){return cum(p,lastI)}));
-sco.forEach(function(p){var c=M.col[p.name],xy=games.map(function(g,i){return [cx(i),cy(cum(p,i))+off(p,i)]}).filter(function(q,i){return cum(p,i)>0});
+sco.forEach(function(p,pi){var c=M.col[p.name],xy=games.map(function(g,i){return [cx(i),cy(C[pi][i])+OFF[pi][i],i]}).filter(function(q){return C[pi][q[2]]>0});
 if(xy.length>1)s+='<polyline fill="none" stroke-width="2.5" stroke-linejoin="round" points="'+xy.map(function(q){return q[0]+','+q[1]}).join(' ')+'" style="stroke:'+c+'"/>';
-xy.forEach(function(q){sm+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" stroke-width="1.5" style="fill:'+c+';stroke:var(--surface)"/>';});
+xy.forEach(function(q){chartTips.push({x:q[0],y:q[1],n:p.name,c:c,r:rounds[q[2]],t:C[pi][q[2]],a:nv(p.rounds[normRound(games[q[2]].round)])});sm+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" stroke-width="1.5" style="fill:'+c+';stroke:var(--surface)"/>';});
 var e=xy[xy.length-1];labs.push({p:p,c:c,x:e[0],y0:e[1],y:e[1],t:cum(p,lastI)});});
 /* labels sit to the right of each line's end; spread them apart where totals are close or equal */
 var GAP=22;labs.sort(function(a,b){return a.y-b.y});
@@ -161,6 +178,37 @@ s+=sm+lab;
 rounds.forEach(function(r,i){s+='<text x="'+cx(i)+'" y="'+(CH-14)+'" text-anchor="middle" font-size="12" style="fill:var(--muted)">'+esc(r)+'</text>';});
 s+='</svg>';
 box.innerHTML=s;chartToImage();}
+
+/* Hover (mouse) or tap (touch) a point on the meat pies chart to see that player's score for the round.
+   Listens on the chart box so it works on the drawn SVG and on the PNG it is swapped for, and leaves long-press / right-click on the image alone. */
+(function(){
+var box=document.getElementById("chart");
+function els(){var tip=box.querySelector(".tip"),ring=box.querySelector(".tipring");
+if(!tip){tip=document.createElement("div");tip.className="tip";tip.setAttribute("role","status");box.appendChild(tip)}
+if(!ring){ring=document.createElement("div");ring.className="tipring";box.appendChild(ring)}
+return {tip:tip,ring:ring}}
+function hide(){var tip=box.querySelector(".tip"),ring=box.querySelector(".tipring");
+if(tip)tip.style.display="none";if(ring)ring.style.display="none";box.style.cursor=""}
+function find(e){var el=box.querySelector("img,svg");if(!el||!chartTips.length)return null;
+var r=el.getBoundingClientRect();if(!r.width)return null;
+var k=r.width/chartDim.w,mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=Infinity;
+chartTips.forEach(function(t){var dx=t.x*k-mx,dy=t.y*k-my,d=dx*dx+dy*dy;if(d<bd){bd=d;best=t}});
+var lim=e.pointerType==="mouse"?14:26;
+return bd<=lim*lim?{t:best,k:k,r:r}:null}
+function show(h){var o=els(),t=h.t,br=box.getBoundingClientRect(),
+px=h.r.left-br.left-box.clientLeft+t.x*h.k,py=h.r.top-br.top-box.clientTop+t.y*h.k;
+o.tip.innerHTML='<span class="sw" style="background:'+esc(t.c)+'"></span><b>'+esc(t.n)+'</b><br>'+esc(t.r)+': <b>'+t.t+'</b> '+(t.t===1?"meat pie":"meat pies")+(t.a>0?' (+'+t.a+' this round)':'');
+o.tip.style.display="block";
+var w=o.tip.offsetWidth,hh=o.tip.offsetHeight,left=Math.max(4,Math.min(px-w/2,box.clientWidth-w-4)),top=py-hh-12;
+if(top<4)top=py+12;
+o.tip.style.left=left+"px";o.tip.style.top=top+"px";
+o.ring.style.left=px+"px";o.ring.style.top=py+"px";o.ring.style.display="block";box.style.cursor="pointer"}
+box.addEventListener("pointermove",function(e){if(e.pointerType!=="mouse")return;var h=find(e);if(h)show(h);else hide()});
+box.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")hide()});
+box.addEventListener("click",function(e){var h=find(e);if(h)show(h);else hide()});
+document.addEventListener("click",function(e){if(!box.contains(e.target))hide()});
+window.addEventListener("resize",hide);
+})();
 function setRecord(rc){var map=[["W","w"],["L","l"],["D","d"],["T","t"],["C","c"],["X","x"]];
 map.forEach(function(p){var v=rc?rc[p[1]]:"–";document.getElementById("r"+p[0]).textContent=String(v).replace(/^-/,"\u2212")})}
 function carousel(box,start,res){
