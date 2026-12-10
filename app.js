@@ -2,7 +2,7 @@
    Paste each link between the quotes. A missing or broken link shows a warning at the top of the page. */
 var GAMES_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQfEcKzSYoKwQmiYZIDSw1YrvutPcr3DywwWhSuT3bhpi2dVzlSn90lNTLaMoIDb0QTPQROBUQIMmT-/pub?gid=1675859716&single=true&output=csv";
 var PLAYS_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQfEcKzSYoKwQmiYZIDSw1YrvutPcr3DywwWhSuT3bhpi2dVzlSn90lNTLaMoIDb0QTPQROBUQIMmT-/pub?gid=167276962&single=true&output=csv";
-var RECORD_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQfEcKzSYoKwQmiYZIDSw1YrvutPcr3DywwWhSuT3bhpi2dVzlSn90lNTLaMoIDb0QTPQROBUQIMmT-/pub?gid=167276962&single=true&output=csv";
+var RECORD_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQfEcKzSYoKwQmiYZIDSw1YrvutPcr3DywwWhSuT3bhpi2dVzlSn90lNTLaMoIDb0QTPQROBUQIMmT-/pub?gid=1455900844&single=true&output=csv";
 /* The sheet does the simple sums and counts (totals, record, data checks). This file does the shaping and display. */
 var KEY="boydex-sheet-v8";
 var SRC=[
