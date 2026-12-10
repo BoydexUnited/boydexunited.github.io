@@ -2,7 +2,7 @@
    Paste each link between the quotes. A missing or broken link shows a warning at the top of the page. */
 var GAMES_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQfEcKzSYoKwQmiYZIDSw1YrvutPcr3DywwWhSuT3bhpi2dVzlSn90lNTLaMoIDb0QTPQROBUQIMmT-/pub?gid=1675859716&single=true&output=csv";
 var PLAYS_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQfEcKzSYoKwQmiYZIDSw1YrvutPcr3DywwWhSuT3bhpi2dVzlSn90lNTLaMoIDb0QTPQROBUQIMmT-/pub?gid=167276962&single=true&output=csv";
-var RECORD_CSV="";
+var RECORD_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vQfEcKzSYoKwQmiYZIDSw1YrvutPcr3DywwWhSuT3bhpi2dVzlSn90lNTLaMoIDb0QTPQROBUQIMmT-/pub?gid=1455900844&single=true&output=csv";
 /* The sheet does the simple sums and counts (totals, record, data checks). This file does the shaping and display. */
 var KEY="boydex-sheet-v8";
 var SRC=[
@@ -132,7 +132,7 @@ function cum(p,i){var t=0;for(var k=0;k<=i;k++)t+=nv(p.rounds[normRound(games[k]
 var y0=Math.max.apply(null,[3].concat(sco.map(function(p){return cum(p,games.length-1)})));
 var step=y0<=6?1:Math.ceil(y0/5);
 var ymax=Math.ceil(y0/step)*step;
-var CW=640,CL=36,CR=88,CT=34,CB=40,ih=Math.max(202,ymax*26),CH=ih+CT+CB,iw=CW-CL-CR;
+var CW=640,CL=36,CR=88,CT=46,CB=40,ih=Math.max(202,ymax*26),CH=ih+CT+CB,iw=CW-CL-CR;
 var PX=28;
 function cx(i){return games.length<2?CL+iw/2:CL+PX+(iw-2*PX)*i/(games.length-1)}
 function cy(v){return CT+ih-ih*v/ymax}
@@ -152,7 +152,7 @@ var lx=cx(lastI)+10;
 labs.forEach(function(l){l.y=Math.min(CT+ih+4,Math.max(CT,l.y));var txt=M.ini[l.p.name]+" - "+l.t,w=Math.round(txt.length*6.6+14),ink=inkOn(l.c);
 lab+='<line x1="'+l.x+'" y1="'+l.y0+'" x2="'+lx+'" y2="'+l.y+'" stroke-width="1.5" style="stroke:'+l.c+'"/>';
 lab+='<rect x="'+lx+'" y="'+(l.y-10)+'" width="'+w+'" height="20" rx="5" style="fill:'+l.c+'"/><text x="'+(lx+w/2)+'" y="'+(l.y+4)+'" text-anchor="middle" font-size="11" font-weight="700" style="fill:'+ink+'">'+esc(txt)+'</text>';
-if(l.t===lead)lab+='<g transform="translate('+(lx+w/2-8)+','+(l.y-19)+') scale(1.15)" role="img" aria-label="Leader"><path d="M0 9L1.2 2.5L4.6 5.8L7 0.5L9.4 5.8L12.8 2.5L14 9Z" fill="#f5b301" stroke="#a87400" stroke-width="0.9" stroke-linejoin="round"/></g>';});
+if(l.t===lead)lab+='<g transform="translate('+(lx+w/2-14)+','+(l.y-36)+') scale(1.17)" role="img" aria-label="Leader"><path d="M3.5 13H20.5L18.5 21H5.5Z" fill="#a8692a"/><path d="M3 13C3 5 21 5 21 13Z" fill="#e2a24b"/><path d="M6 10.5C8 8 12 7.5 15 8.5" fill="none" stroke="#f3c477" stroke-width="1.3" stroke-linecap="round"/><path d="M7.5 16H16.5" stroke="#8a5220" stroke-width="1" stroke-dasharray="1.5 1.5"/><path d="M7.6 7.4L6.6 1.4L9.8 4L12 0.6L14.2 4L17.4 1.4L16.4 7.4Z" fill="#f5b301" stroke="#a87400" stroke-width="0.9" stroke-linejoin="round"/></g>';});
 s+=sm+lab;
 rounds.forEach(function(r,i){s+='<text x="'+cx(i)+'" y="'+(CH-14)+'" text-anchor="middle" font-size="12" style="fill:var(--muted)">'+esc(r)+'</text>';});
 s+='</svg>';
